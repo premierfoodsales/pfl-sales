@@ -20,38 +20,19 @@
 <iframe id="app" title="尚品門市銷售查詢" allow="clipboard-write"></iframe>
 <div id="shield"></div>
 <script>
-/* EXEC＝Apps Script 網頁應用程式的 /exec 網址
-   登入保持 24 小時：由本頁（第一方儲存）代為保存登入憑證，開啟時以網址參數 t 傳給系統
-   診斷：網址後加 ?debug=1 會在畫面頂部顯示保存狀態 */
+/* EXEC＝新帳戶 Apps Script 網頁應用程式的 /exec 網址
+   登入保持 24 小時：由本頁代為保存登入憑證（手機瀏覽器常清除內嵌 iframe 自己的儲存），開啟時以網址參數 t 傳給系統 */
 var EXEC='https://script.google.com/macros/s/AKfycbzy2ZySfq-jyb9giplOmbqBPKpALzPcqLxIacoslurM6poRWtVP4BWWz94KJPmF5nGqOQ/exec';
 var K='pfl_tok';
-var DBG=/[?&]debug=1/.test(location.search);
-var lsOK=false,t='',msgN=0,lastO='-',lastL='-',lastAt='-';
-try{localStorage.setItem('pfl_chk','1');lsOK=localStorage.getItem('pfl_chk')==='1';localStorage.removeItem('pfl_chk')}catch(e){}
+var t='';
 try{t=localStorage.getItem(K)||''}catch(e){}
-var startT=t;
-var box=null;
-if(DBG){
-  box=document.createElement('div');
-  box.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#222;color:#0f0;font:12px/1.5 monospace;padding:6px 8px;padding-top:calc(6px + env(safe-area-inset-top));white-space:pre-wrap;word-break:break-all';
-  document.body.appendChild(box);
-}
-function show(){
-  if(!box)return;
-  var cur='';try{cur=localStorage.getItem(K)||''}catch(e){}
-  var sa=(window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
-  box.textContent='主畫面App模式: '+(sa?'是':'否')+'\n本頁儲存可用: '+(lsOK?'是':'否')+'\n開啟時已有憑證: '+(startT?'有(長度'+startT.length+')':'無')+'\n現在儲存的憑證: '+(cur?'有(長度'+cur.length+')':'無')+'\n收到系統訊息: '+msgN+' 次，最後 '+lastAt+'\n最後內容: '+lastL+'\n來源: '+lastO;
-}
 document.getElementById('app').src=EXEC+(t?'?t='+encodeURIComponent(t):'');
 window.addEventListener('message',function(e){
+  if(!/(^https:\/\/script\.google\.com$)|(\.googleusercontent\.com$)/.test(e.origin))return;
   var d=e.data;
-  if(DBG&&d&&typeof d.pflTok==='string'){msgN++;lastO=e.origin;lastAt=new Date().toLocaleTimeString();lastL=d.pflTok?'存入(長度'+d.pflTok.length+')':'清除'}
-  if(!/(^https:\/\/script\.google\.com$)|(\.googleusercontent\.com$)/.test(e.origin)){show();return}
-  if(!d||typeof d.pflTok!=='string'){show();return}
+  if(!d||typeof d.pflTok!=='string')return;
   try{if(d.pflTok)localStorage.setItem(K,d.pflTok);else localStorage.removeItem(K)}catch(x){}
-  show();
 });
-show();
 </script>
 </body>
 </html>
