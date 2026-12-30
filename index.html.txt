@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="尚品門市銷售">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>尚品門市銷售查詢</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#fff;overflow:hidden}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
+  /* 左下角遮擋層：擋住 Google 的「!」圖示，避免誤按。
+     預設透明（只擋點擊，圖示仍可見）；想連圖示也蓋住，把 transparent 改成 #f7f7f5 */
+  #shield{position:fixed;left:0;bottom:0;width:56px;height:56px;background:transparent;z-index:9999}
+</style>
+</head>
+<body>
+<iframe id="app" title="尚品門市銷售查詢" allow="clipboard-write"></iframe>
+<div id="shield"></div>
+<script>
+/* EXEC＝新帳戶 Apps Script 網頁應用程式的 /exec 網址
+   登入保持 24 小時：由本頁代為保存登入憑證（手機瀏覽器常清除內嵌 iframe 自己的儲存），開啟時以網址參數 t 傳給系統 */
+var EXEC='https://script.google.com/macros/s/AKfycbzy2ZySfq-jyb9giplOmbqBPKpALzPcqLxIacoslurM6poRWtVP4BWWz94KJPmF5nGqOQ/exec';
+var K='pfl_tok';
+var t='';
+try{t=localStorage.getItem(K)||''}catch(e){}
+document.getElementById('app').src=EXEC+(t?'?t='+encodeURIComponent(t):'');
+window.addEventListener('message',function(e){
+  if(!/(^https:\/\/script\.google\.com$)|(\.googleusercontent\.com$)/.test(e.origin))return;
+  var d=e.data;
+  if(!d||typeof d.pflTok!=='string')return;
+  try{if(d.pflTok)localStorage.setItem(K,d.pflTok);else localStorage.removeItem(K)}catch(x){}
+});
+</script>
+</body>
+</html>
